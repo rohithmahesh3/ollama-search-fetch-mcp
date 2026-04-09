@@ -1,0 +1,23 @@
+# Source files (only dist/ is published)
+src/
+tsconfig.json
+
+# Dev dependencies & config
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+
+# Build artifacts (sourcemaps not needed in published package)
+dist/*.js.map

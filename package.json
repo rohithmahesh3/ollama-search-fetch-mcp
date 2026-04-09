@@ -4,21 +4,40 @@
   "description": "MCP stdio server exposing Ollama web_search and web_fetch as tools",
   "type": "module",
   "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "bin": {
     "ollama-search-fetch-mcp": "dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && echo '*.js.map' > dist/.npmignore",
     "dev": "tsc --watch",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "prepublishOnly": "npm run build"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rohithmahesh3/ollama-search-fetch-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rohithmahesh3/ollama-search-fetch-mcp/issues"
+  },
+  "homepage": "https://github.com/rohithmahesh3/ollama-search-fetch-mcp#readme",
   "keywords": [
     "mcp",
     "ollama",
     "web-search",
-    "web-fetch"
+    "web-fetch",
+    "model-context-protocol",
+    "stdio"
   ],
+  "author": "Rohith Mahesh <rohithmahesh3@gmail.com>",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
     "ollama": "^0.6.3",
