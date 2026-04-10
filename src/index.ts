@@ -9,8 +9,27 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { Ollama } from "ollama";
+import { Ollama, type WebSearchResponse, type WebFetchResponse } from "ollama";
 import { z } from "zod";
+
+// ---------------------------------------------------------------------------
+// Extended response types
+// ---------------------------------------------------------------------------
+
+/**
+ * The ollama-js client's WebSearchResult only declares `content`,
+ * but the Ollama API actually returns `title`, `url`, and `content` per result.
+ * We define the full shape here so callers receive all available fields.
+ */
+interface WebSearchResult {
+  title: string;
+  url: string;
+  content: string;
+}
+
+interface FullWebSearchResponse {
+  results: WebSearchResult[];
+}
 
 // ---------------------------------------------------------------------------
 // Ollama client setup
@@ -29,7 +48,7 @@ const client = new Ollama({ headers: ollamaHeaders });
 
 const server = new McpServer({
   name: "ollama-search-fetch",
-  version: "1.0.0",
+  version: "1.0.1",
 });
 
 // --- web_search tool --------------------------------------------------------
@@ -53,19 +72,13 @@ server.registerTool(
   },
   async ({ query, max_results }) => {
     try {
-      const res = await client.webSearch({
+      const res: FullWebSearchResponse = await client.webSearch({
         query,
         maxResults: max_results,
-      });
-
-      const data = {
-        results: res.results.map((r) => ({
-          content: r.content ?? "",
-        })),
-      };
+      }) as FullWebSearchResponse;
 
       return {
-        content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: "text" as const, text: JSON.stringify(res, null, 2) }],
       };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
@@ -91,17 +104,10 @@ server.registerTool(
   },
   async ({ url }) => {
     try {
-      const res = await client.webFetch({ url });
-
-      const data = {
-        title: res.title ?? "",
-        url: res.url ?? url,
-        content: res.content ?? "",
-        links: res.links ?? [],
-      };
+      const res: WebFetchResponse = await client.webFetch({ url });
 
       return {
-        content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
+        content: [{ type: "text" as const, text: JSON.stringify(res, null, 2) }],
       };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);

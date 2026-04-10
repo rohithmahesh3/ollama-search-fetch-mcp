@@ -1,6 +1,6 @@
 {
   "name": "ollama-search-fetch-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MCP stdio server exposing Ollama web_search and web_fetch as tools",
   "type": "module",
   "main": "dist/index.js",
